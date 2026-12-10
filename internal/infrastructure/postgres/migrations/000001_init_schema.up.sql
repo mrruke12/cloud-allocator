@@ -7,9 +7,9 @@ create table nodes (
     capacity_cpu int not null check (capacity_cpu >= 0),
     capacity_ram int not null check (capacity_ram >= 0),
     capacity_disk int not null check (capacity_disk >= 0),
-    used_cpu int not null check (used_cpu >= 0),
-    used_ram int not null check (used_ram >= 0),
-    used_disk int not null check (used_disk >= 0),
+    used_cpu int not null check (used_cpu >= 0 and used_cpu <= capacity_cpu),
+    used_ram int not null check (used_ram >= 0 and used_ram <= capacity_ram),
+    used_disk int not null check (used_disk >= 0 and used_disk <= capacity_disk),
     status node_status not null,
     created_at timestamptz not null default now(),
     updated_at timestamptz not null default now()
@@ -21,9 +21,9 @@ create table tenants (
     quota_cpu int not null check (quota_cpu >= 0),
     quota_ram int not null check (quota_ram >= 0),
     quota_disk int not null check (quota_disk >= 0),
-    used_cpu int not null check (used_cpu >= 0),
-    used_ram int not null check (used_ram >= 0),
-    used_disk int not null check (used_disk >= 0),
+    used_cpu int not null check (used_cpu >= 0 and used_cpu <= quota_cpu),
+    used_ram int not null check (used_ram >= 0 and used_ram <= quota_ram),
+    used_disk int not null check (used_disk >= 0 and used_disk <= quota_disk),
     created_at timestamptz not null default now(),
     updated_at timestamptz not null default now()
 );
