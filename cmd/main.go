@@ -5,6 +5,10 @@ import (
 	"cloud-allocator/internal/infrastructure/http"
 	"cloud-allocator/internal/infrastructure/postgres"
 	"context"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
 )
 
 func pp(err error) {
@@ -14,6 +18,9 @@ func pp(err error) {
 }
 
 func main() {
+	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer cancel()
+
 	err := config.LoadEnvironment()
 	pp(err)
 
@@ -26,14 +33,23 @@ func main() {
 	err = postgres.ApplyMigrations(dbCfg)
 	pp(err)
 
-	pool, err := postgres.Connect(context.Background(), dbCfg)
+	pool, err := postgres.Connect(ctx, dbCfg)
 	pp(err)
 
-	err = pool.Ping(context.Background())
+	err = pool.Ping(ctx)
 	pp(err)
 
 	defer pool.Close()
 
-	err = http.Run(appCfg.Address())
-	pp(err)
+	done, shutdown := http.Run(ctx, appCfg.Address())
+
+	select {
+	case <-ctx.Done():
+	case <-done:
+	}
+
+	shutdownCtx, shutdownCancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer shutdownCancel()
+
+	shutdown(shutdownCtx)
 }
