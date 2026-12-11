@@ -37,7 +37,8 @@ create table allocations (
     disk int not null check (disk >= 0),
     status allocation_status not null,
     expires_at timestamptz not null,
-    created_at timestamptz not null default now()
+    created_at timestamptz not null default now(),
+    check (cpu > 0 or ram > 0 or disk > 0)
 );
 
 create table idempotency_records (

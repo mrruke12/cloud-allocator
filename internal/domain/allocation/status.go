@@ -1,5 +1,7 @@
 package allocation
 
+import "cloud-allocator/pkg/status"
+
 type Status string
 
 const (
@@ -9,3 +11,14 @@ const (
 	StatusAllocated Status = "allocated"
 	StatusReleased  Status = "released"
 )
+
+var transitions = status.NewStateMachine(map[Status][]Status{
+	StatusReserved: {
+		StatusExpired,
+		StatusCancelled,
+		StatusAllocated,
+	},
+	StatusAllocated: {
+		StatusReleased,
+	},
+})
