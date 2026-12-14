@@ -1,31 +1,68 @@
 create type node_status as enum ('active', 'maintenance');
 create type allocation_status as enum ('reserved', 'expired', 'cancelled', 'allocated', 'released');
 
-create table nodes (
+CREATE TABLE nodes (
     id uuid primary key,
     name text not null,
-    capacity_cpu int not null check (capacity_cpu >= 0),
-    capacity_ram int not null check (capacity_ram >= 0),
-    capacity_disk int not null check (capacity_disk >= 0),
-    used_cpu int not null check (used_cpu >= 0 and used_cpu <= capacity_cpu),
-    used_ram int not null check (used_ram >= 0 and used_ram <= capacity_ram),
-    used_disk int not null check (used_disk >= 0 and used_disk <= capacity_disk),
+
+    capacity_cpu int not null,
+    capacity_ram int not null,
+    capacity_disk int not null,
+
+    used_cpu int not null default 0,
+    used_ram int not null default 0,
+    used_disk int not null default 0,
+
     status node_status not null,
+
     created_at timestamptz not null default now(),
-    updated_at timestamptz not null default now()
+    updated_at timestamptz not null default now(),
+
+    -- Capacity invariants
+    constraint nodes_capacity_cpu_non_negative check (capacity_cpu >= 0),
+    constraint nodes_capacity_ram_non_negative check (capacity_ram >= 0),
+    constraint nodes_capacity_disk_non_negative check (capacity_disk >= 0),
+
+    -- Usage invariants
+    constraint nodes_used_cpu_non_negative check (used_cpu >= 0),
+    constraint nodes_used_ram_non_negative check (used_ram >= 0),
+    constraint nodes_used_disk_non_negative check (used_disk >= 0),
+
+    -- Capacity limits
+    constraint nodes_cpu_capacity_exceeded check (used_cpu <= capacity_cpu),
+    constraint nodes_ram_capacity_exceeded check (used_ram <= capacity_ram),
+    constraint nodes_disk_capacity_exceeded check (used_disk <= capacity_disk)
 );
 
-create table tenants (
+CREATE TABLE tenants (
     id uuid primary key,
     name text not null,
-    quota_cpu int not null check (quota_cpu >= 0),
-    quota_ram int not null check (quota_ram >= 0),
-    quota_disk int not null check (quota_disk >= 0),
-    used_cpu int not null check (used_cpu >= 0 and used_cpu <= quota_cpu),
-    used_ram int not null check (used_ram >= 0 and used_ram <= quota_ram),
-    used_disk int not null check (used_disk >= 0 and used_disk <= quota_disk),
+
+    quota_cpu int not null,
+    quota_ram int not null,
+    quota_disk int not null,
+
+    used_cpu int not null default 0,
+    used_ram int not null default 0,
+    used_disk int not null default 0,
+
     created_at timestamptz not null default now(),
-    updated_at timestamptz not null default now()
+    updated_at timestamptz not null default now(),
+
+    -- Quota invariants
+    constraint tenants_quota_cpu_non_negative check (quota_cpu >= 0),
+    constraint tenants_quota_ram_non_negative check (quota_ram >= 0),
+    constraint tenants_quota_disk_non_negative check (quota_disk >= 0),
+
+    -- Usage invariants
+    constraint tenants_used_cpu_non_negative check (used_cpu >= 0),
+    constraint tenants_used_ram_non_negative check (used_ram >= 0),
+    constraint tenants_used_disk_non_negative check (used_disk >= 0),
+
+    -- Quota limits
+    constraint tenants_cpu_quota_exceeded check (used_cpu <= quota_cpu),
+    constraint tenants_ram_quota_exceeded check (used_ram <= quota_ram),
+    constraint tenants_disk_quota_exceeded check (used_disk <= quota_disk)
 );
 
 create table allocations (

@@ -7,13 +7,35 @@ type Resources struct {
 }
 
 func NewResources(cpu, ram, disk int) (Resources, error) {
-	if cpu < 0 || ram < 0 || disk < 0 {
-		return Resources{}, ErrorNegativeResources
-	}
-
-	return Resources{
+	r := Resources{
 		CPU:  cpu,
 		RAM:  ram,
 		Disk: disk,
-	}, nil
+	}
+
+	if err := r.Validate(); err != nil {
+		return Resources{}, err
+	}
+
+	return r, nil
+}
+
+func (r *Resources) Validate() error {
+	if r.CPU < 0 || r.RAM < 0 || r.Disk < 0 {
+		return ErrorNegativeResources
+	}
+
+	return nil
+}
+
+func (r *Resources) ValidateNotEmpty() error {
+	if err := r.Validate(); err != nil {
+		return err
+	}
+
+	if r.CPU+r.RAM+r.Disk == 0 {
+		return ErrorEmptyResources
+	}
+
+	return nil
 }
