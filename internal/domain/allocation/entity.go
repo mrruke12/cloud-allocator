@@ -17,8 +17,8 @@ type Allocation struct {
 }
 
 func NewAllocation(tenantID, nodeID uuid.UUID, resources resource.Resources, expiresIn time.Duration) (Allocation, error) {
-	if resources.CPU+resources.RAM+resources.Disk == 0 { // each type of resource supposed to be a positive number
-		return Allocation{}, ErrorEmptyAllocation
+	if err := resources.ValidateNotEmpty(); err != nil {
+		return Allocation{}, err
 	}
 
 	if expiresIn < 0 {

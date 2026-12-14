@@ -21,13 +21,13 @@ type ReserveResult struct {
 
 const RESERVATION_TTL = 5 * time.Minute
 
-func (s *UseCase) Reserve(ctx context.Context, cmd ReserveCommand) (ReserveResult, error) {
+func (u *UseCase) Reserve(ctx context.Context, cmd ReserveCommand) (ReserveResult, error) {
 	if err := cmd.Resources.ValidateNotEmpty(); err != nil {
 		return ReserveResult{}, err
 	}
 
 	var alloc allocation.Allocation
-	err := s.txManager.WithTransaction(ctx, func(ctx context.Context, provider *ServiceProvider) error {
+	err := u.txManager.WithTransaction(ctx, func(ctx context.Context, provider *ServiceProvider) error {
 		err := provider.TenantRepo.ReserveQuota(ctx, cmd.TenantID, cmd.Resources)
 		if err != nil {
 			return err

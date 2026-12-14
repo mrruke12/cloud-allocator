@@ -1,7 +1,7 @@
 create type node_status as enum ('active', 'maintenance');
 create type allocation_status as enum ('reserved', 'expired', 'cancelled', 'allocated', 'released');
 
-CREATE TABLE nodes (
+create table nodes (
     id uuid primary key,
     name text not null,
 
@@ -34,7 +34,7 @@ CREATE TABLE nodes (
     constraint nodes_disk_capacity_exceeded check (used_disk <= capacity_disk)
 );
 
-CREATE TABLE tenants (
+create table tenants (
     id uuid primary key,
     name text not null,
 
