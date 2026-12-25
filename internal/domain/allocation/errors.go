@@ -3,6 +3,6 @@ package allocation
 import "errors"
 
 var (
-	ErrorEmptyAllocation    = errors.New("allocation does not request any resources")
+	ErrorNotFound           = errors.New("allocation is not found")
 	ErrorNegativeExpiration = errors.New("allocation expiration must be in the future")
 )

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cloud-allocator/internal/application/allocation"
 	"cloud-allocator/internal/infrastructure/config"
 	"cloud-allocator/internal/infrastructure/http"
 	"cloud-allocator/internal/infrastructure/postgres"
@@ -40,6 +41,17 @@ func main() {
 	pp(err)
 
 	defer pool.Close()
+
+	factory := func(db postgres.Querier) *allocation.ServiceProvider {
+		return &allocation.ServiceProvider{
+			NodeRepo:       postgres.NewNodeRepository(db),
+			TenantRepo:     postgres.NewTenantRepository(db),
+			AllocationRepo: postgres.NewAllocationRepository(db),
+		}
+	}
+
+	// init usecase
+	_ = allocation.NewUseCase(postgres.NewTxManager(pool, factory))
 
 	done, shutdown := http.Run(ctx, appCfg.Address())
 

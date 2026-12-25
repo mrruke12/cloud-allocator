@@ -3,6 +3,10 @@ package postgres
 import (
 	"cloud-allocator/internal/domain/allocation"
 	"context"
+	"errors"
+	"uuid"
+
+	"github.com/jackc/pgx/v5"
 )
 
 type AllocationRepository struct {
@@ -36,6 +40,62 @@ func (r *AllocationRepository) CreateAllocation(ctx context.Context, allocation 
 
 	if err != nil {
 		return err
+	}
+
+	return nil
+}
+
+func (r *AllocationRepository) GetForUpdate(ctx context.Context, allocationID uuid.UUID) (allocation.Allocation, error) {
+	sql := `
+		select id, tenant_id, node_id, cpu, ram, disk, status, expires_at, created_at
+		from allocations
+		where id = $1
+		for update
+	`
+
+	var alloc allocation.Allocation
+	err := r.db.QueryRow(ctx, sql, allocationID).Scan(
+		&alloc.ID,
+		&alloc.TenantID,
+		&alloc.NodeID,
+		&alloc.Resources.CPU,
+		&alloc.Resources.RAM,
+		&alloc.Resources.Disk,
+		&alloc.Status,
+		&alloc.ExpiresAt,
+		&alloc.CreatedAt,
+	)
+
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return allocation.Allocation{}, allocation.ErrorNotFound
+		}
+
+		return allocation.Allocation{}, err
+	}
+
+	return alloc, nil
+}
+
+func (r *AllocationRepository) Update(ctx context.Context, alloc allocation.Allocation) error {
+	sql := `
+		update allocations
+		set status = $1
+		where id = $2
+	`
+
+	tag, err := r.db.Exec(
+		ctx, sql,
+		alloc.Status,
+		alloc.ID,
+	)
+
+	if err != nil {
+		return err
+	}
+
+	if tag.RowsAffected() == 0 {
+		return allocation.ErrorNotFound
 	}
 
 	return nil

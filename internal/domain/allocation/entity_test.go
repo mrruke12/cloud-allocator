@@ -34,7 +34,7 @@ func TestNewAllocation_Invariants(t *testing.T) {
 			RAM:  0,
 			Disk: 0,
 		}, 1)
-		assert.ErrorIs(t, err, ErrorEmptyAllocation)
+		assert.ErrorIs(t, err, resource.ErrorEmptyResources)
 	})
 
 	t.Run("not empty allocation", func(t *testing.T) {

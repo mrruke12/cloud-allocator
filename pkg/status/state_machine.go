@@ -3,7 +3,7 @@ package status
 import "errors"
 
 var (
-	ErrorInvalidTransition = errors.New("Invalid transition")
+	ErrorInvalidTransition = errors.New("invalid status transition")
 )
 
 type StateMachine[T ~string] struct {

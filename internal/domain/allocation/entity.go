@@ -40,6 +40,6 @@ func (a *Allocation) ChangeStatus(to Status) error {
 		return err
 	}
 
-	a.Status = StatusExpired
+	a.Status = to
 	return nil
 }
